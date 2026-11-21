@@ -30,35 +30,35 @@ interface DockProps {
   openWindows: string[];
 }
 
-/** Glass launcher with CSS hover feedback and accessible application labels. */
+/** macOS Tahoe Liquid Glass Dock with pure-CSS hover lift and accessible application labels. */
 export function Dock({ onToggleTerminal, onToggleChat, onClickFinder, onToggleNotes, openWindows }: DockProps) {
   const items: DockItemConfig[] = [
     {
       id: "finder",
       label: "Portfolio",
-      icon: <FolderOpen size={26} className="text-white drop-shadow-sm" />,
-      gradient: "from-blue-400 to-blue-600",
+      icon: <FolderOpen size={25} strokeWidth={1.9} className="text-white drop-shadow-sm" />,
+      gradient: "from-[#49b8ff] via-[#1d89fa] to-[#0b5cd6]",
       onClick: onClickFinder,
     },
     {
       id: "terminal",
       label: "Terminal",
-      icon: <Terminal size={26} className="text-white drop-shadow-sm" />,
-      gradient: "from-zinc-600 to-zinc-800",
+      icon: <Terminal size={25} strokeWidth={1.9} className="text-white drop-shadow-sm" />,
+      gradient: "from-[#334155] via-[#1b2433] to-[#0b111d]",
       onClick: onToggleTerminal,
     },
     {
       id: "messages",
-      label: "AI Chat",
-      icon: <MessageCircle size={26} className="text-white drop-shadow-sm" />,
-      gradient: "from-green-400 to-emerald-600",
+      label: "AI Assistant",
+      icon: <MessageCircle size={25} strokeWidth={1.9} className="text-white drop-shadow-sm" />,
+      gradient: "from-[#52e58e] via-[#1fc769] to-[#0f9852]",
       onClick: onToggleChat,
     },
     {
       id: "notes",
       label: "Sticky Notes",
-      icon: <StickyNote size={26} className="text-white drop-shadow-sm" />,
-      gradient: "from-amber-400 to-yellow-500",
+      icon: <StickyNote size={25} strokeWidth={1.9} className="text-white drop-shadow-sm" />,
+      gradient: "from-[#ffd452] via-[#f6b11e] to-[#df8b08]",
       onClick: onToggleNotes,
       separator: true,
     },
@@ -66,35 +66,35 @@ export function Dock({ onToggleTerminal, onToggleChat, onClickFinder, onToggleNo
       id: "github",
       label: "GitHub",
       icon: <GitHubIcon width={26} height={26} className="text-white drop-shadow-sm" />,
-      gradient: "from-neutral-600 to-neutral-800",
+      gradient: "from-[#39414f] via-[#212731] to-[#11151d]",
       href: personalInfo.github,
     },
     {
       id: "mail",
       label: "Mail",
-      icon: <Mail size={26} className="text-white drop-shadow-sm" />,
-      gradient: "from-sky-400 to-blue-600",
+      icon: <Mail size={25} strokeWidth={1.9} className="text-white drop-shadow-sm" />,
+      gradient: "from-[#5cc8ff] via-[#238df7] to-[#1164db]",
       href: `mailto:${personalInfo.email}`,
     },
     {
       id: "linkedin",
       label: "LinkedIn",
-      icon: <LinkedInIcon width={27} height={27} className="text-white drop-shadow-sm" />,
-      gradient: "from-[#0077B5] to-[#005fa3]",
+      icon: <LinkedInIcon width={26} height={26} className="text-white drop-shadow-sm" />,
+      gradient: "from-[#1d92d6] via-[#0a74b8] to-[#06528a]",
       href: personalInfo.linkedin,
     },
     {
       id: "whatsapp",
       label: "WhatsApp",
-      icon: <WhatsAppIcon width={27} height={27} className="text-white drop-shadow-sm" />,
-      gradient: "from-[#25D366] to-[#128C7E]",
+      icon: <WhatsAppIcon width={26} height={26} className="text-white drop-shadow-sm" />,
+      gradient: "from-[#44e57f] via-[#25c460] to-[#128f4e]",
       href: personalInfo.whatsapp,
     },
     {
       id: "x",
       label: "X",
-      icon: <XIcon width={24} height={24} className="text-white drop-shadow-sm" />,
-      gradient: "from-zinc-800 to-black",
+      icon: <XIcon width={23} height={23} className="text-white drop-shadow-sm" />,
+      gradient: "from-[#2d323b] via-[#16191f] to-[#07090d]",
       href: personalInfo.x,
     },
   ];
@@ -108,7 +108,7 @@ export function Dock({ onToggleTerminal, onToggleChat, onClickFinder, onToggleNo
   return (
     <nav aria-label="Dock" className="fixed bottom-3 left-1/2 -translate-x-1/2 z-[90]">
       <motion.div
-        initial={{ y: 48, opacity: 0 }}
+        initial={{ y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.24, ease: "easeOut" }}
         className="mac-dock"
@@ -143,32 +143,29 @@ function DockItem({
   return (
     <>
       {item.separator && index > 0 && (
-        <div className="w-px h-7 bg-white/[0.12] mx-0.5 self-center" />
+        <div className="w-px h-8 bg-white/22 mx-1 self-center rounded-full" />
       )}
       <div className="relative flex flex-col items-center group">
         <div
           role="tooltip"
-          className="absolute -top-9 rounded-md px-2.5 py-1 text-[11px] font-medium text-white/90 whitespace-nowrap pointer-events-none border border-white/10 bg-neutral-900/95 shadow-lg opacity-0 translate-y-1 transition-[opacity,transform] duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0"
+          className="mac-dock-tooltip absolute -top-10 rounded-full px-3 py-1 text-[11px] font-medium whitespace-nowrap pointer-events-none opacity-0 translate-y-1 transition-[opacity,transform] duration-150 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0"
         >
           {item.label}
         </div>
         <Wrapper
           {...(wrapperProps as Record<string, unknown>)}
           aria-label={item.label}
-          className="block origin-bottom transition-transform duration-150 ease-out hover:scale-125 hover:-translate-y-1 focus-visible:scale-110 focus-visible:-translate-y-0.5 focus-visible:outline-none motion-reduce:transform-none"
+          className="block origin-bottom transition-transform duration-150 ease-out hover:scale-125 hover:-translate-y-1.5 focus-visible:scale-110 focus-visible:-translate-y-0.5 focus-visible:outline-none motion-reduce:transform-none"
         >
           <div
-            className={`mac-app-icon w-12 h-12 rounded-[13px] bg-gradient-to-br ${item.gradient} flex items-center justify-center cursor-pointer`}
-            style={{
-              boxShadow: "0 2px 8px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.15)",
-            }}
+            className={`mac-app-icon w-12 h-12 rounded-[14px] bg-gradient-to-br ${item.gradient} flex items-center justify-center cursor-pointer`}
           >
             {item.icon}
           </div>
         </Wrapper>
         <div
-          className={`w-1 h-1 rounded-full mt-1 transition-opacity duration-200 ${
-            isOpen ? "bg-white/70 opacity-100" : "opacity-0"
+          className={`w-1.5 h-1.5 rounded-full mt-1 transition-opacity duration-200 ${
+            isOpen ? "bg-white/90 shadow-[0_0_6px_rgba(255,255,255,0.75)] opacity-100" : "opacity-0"
           }`}
         />
       </div>

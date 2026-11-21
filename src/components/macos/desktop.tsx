@@ -17,8 +17,9 @@ import { MenuBar } from "./menu-bar";
 import { desktopBounds, fitToDesktop } from "./desktop-geometry";
 import { useDrag } from "@/hooks/use-drag";
 import { useResize } from "@/hooks/use-resize";
-import { projects } from "@/lib/resume-data";
+import { personalInfo, projects } from "@/lib/resume-data";
 import { navigationResult, parsePortfolioAction, type NavigatePortfolio, type NavigationRequest, type NavigationResult } from "@/lib/portfolio-navigation";
+import { Sparkles, Terminal as TerminalIcon, StickyNote as StickyNoteIcon } from "lucide-react";
 
 const TerminalWindow = dynamic(
   () => import("./terminal-window").then((module) => module.TerminalWindow),
@@ -456,6 +457,100 @@ function WindowWrapper({
   );
 }
 
+function TahoeDesktopWidgets({
+  onStartTour,
+  onOpenTerminal,
+  onOpenNotes,
+}: {
+  onStartTour: () => void;
+  onOpenTerminal: () => void;
+  onOpenNotes: () => void;
+}) {
+  const [clock, setClock] = useState({ time: "", date: "" });
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date();
+      setClock({
+        time: new Intl.DateTimeFormat("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(now),
+        date: new Intl.DateTimeFormat("en-US", {
+          weekday: "long",
+          month: "short",
+          day: "numeric",
+        }).format(now),
+      });
+    };
+    update();
+    const timer = setInterval(update, 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <aside
+      aria-label="Desktop widgets"
+      className="hidden xl:flex fixed top-[52px] right-6 z-[3] flex-col gap-3.5 w-[252px]"
+    >
+      <div className="tahoe-desktop-widget !static !w-full">
+        <p className="text-[11px] font-medium text-sky-200/80 tracking-tight">
+          {clock.date || "Lake Tahoe"}
+        </p>
+        <p
+          className="text-[44px] font-light leading-none tracking-[-0.04em] text-white tabular-nums mt-1"
+          suppressHydrationWarning
+        >
+          {clock.time || "09:41"}
+        </p>
+        <div className="mt-4 pt-3 border-t border-white/15 flex items-center justify-between gap-2 text-[11px]">
+          <span className="inline-flex items-center gap-1.5 text-emerald-200 font-medium">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(74,222,128,0.8)]" />
+            Available remote
+          </span>
+          <span className="text-white/60">Brazil · BRT</span>
+        </div>
+      </div>
+
+      <div className="tahoe-desktop-widget !static !w-full">
+        <p className="text-[11px] font-semibold text-white/75 mb-2.5">
+          Quick Launch
+        </p>
+        <div className="grid gap-1.5">
+          <button
+            type="button"
+            onClick={onStartTour}
+            className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl bg-white/[0.11] hover:bg-white/[0.18] border border-white/15 text-left text-xs font-medium text-white transition-colors cursor-pointer"
+          >
+            <Sparkles size={14} className="text-sky-300 shrink-0" />
+            <span>AI Guided Tour</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenTerminal}
+            className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.16] border border-white/12 text-left text-xs font-medium text-white/90 transition-colors cursor-pointer"
+          >
+            <TerminalIcon size={14} className="text-sky-300 shrink-0" />
+            <span>Interactive Shell</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenNotes}
+            className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.16] border border-white/12 text-left text-xs font-medium text-white/90 transition-colors cursor-pointer"
+          >
+            <StickyNoteIcon size={14} className="text-amber-300 shrink-0" />
+            <span>Leave a Sticky Note</span>
+          </button>
+        </div>
+        <p className="mt-3 pt-2.5 border-t border-white/12 text-[10.5px] text-white/60 truncate">
+          {personalInfo.subtitle}
+        </p>
+      </div>
+    </aside>
+  );
+}
+
 /** Coordinate the desktop windows, menu bar, and Dock. */
 export function Desktop() {
   const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
@@ -526,12 +621,18 @@ export function Desktop() {
   useEffect(() => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const finderW = Math.min(1120, vw - 48);
-    const finderH = Math.min(820, vh - 154);
+    const showDesktopWidgets = vw >= 1340;
+    const finderW = showDesktopWidgets
+      ? Math.min(1000, vw - 340)
+      : Math.min(1040, vw - 48);
+    const finderH = Math.min(760, vh - 154);
+    const finderX = showDesktopWidgets
+      ? Math.max(32, Math.round((vw - finderW - 284) / 2))
+      : Math.round((vw - finderW) / 2);
     dispatch({
       type: "SET_POSITIONS",
       positions: {
-        finder: { x: (vw - finderW) / 2, y: 54 },
+        finder: { x: finderX, y: 52 },
         terminal: { x: vw * 0.08, y: vh * 0.15 },
         chat: { x: vw - DEFAULT_SIZES.chat.w - vw * 0.05, y: vh * 0.12 },
       },
@@ -622,6 +723,11 @@ export function Desktop() {
           onOpenPortfolio={handleDockFinder}
           onOpenTerminal={() => dispatch({ type: "OPEN", id: "terminal" })}
           onOpenChat={() => dispatch({ type: "OPEN", id: "chat" })}
+        />
+        <TahoeDesktopWidgets
+          onStartTour={startTour}
+          onOpenTerminal={() => dispatch({ type: "OPEN", id: "terminal" })}
+          onOpenNotes={() => setShowNoteForm(true)}
         />
         <StickyNotesLayer refetchRef={notesRefetchRef} />
 

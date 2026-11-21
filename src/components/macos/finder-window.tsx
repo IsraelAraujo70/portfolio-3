@@ -7,7 +7,7 @@ import {
   useCallback,
   type CSSProperties,
 } from "react";
-import { FolderOpen } from "lucide-react";
+import { FolderOpen, MessageCircle, Terminal } from "lucide-react";
 import { MotionConfig } from "framer-motion";
 import { WindowChrome } from "./window-chrome";
 import { FinderSidebar } from "./finder-sidebar";
@@ -45,11 +45,21 @@ const sectionIds = [
   "contact",
 ];
 
-/** Scrollable portfolio hosted in the desktop window manager. */
+const sectionLabels: Record<string, string> = {
+  hero: "Overview",
+  projects: "Projects",
+  about: "About me",
+  experience: "Experience",
+  opensource: "Open Source",
+  contact: "Contact",
+};
+
+/** Scrollable portfolio hosted in the macOS Tahoe window manager. */
 export function FinderWindow({
   onStartTour,
   tourPreparing,
   onOpenChat,
+  onOpenTerminal,
   onClose,
   onMinimize,
   onMaximize,
@@ -139,14 +149,37 @@ export function FinderWindow({
     <MotionConfig reducedMotion="user">
       <WindowChrome
         title="Portfolio"
-        icon={<FolderOpen size={17} className="text-mac-blue" />}
+        subtitle={sectionLabels[activeSection] ?? "Overview"}
+        icon={<FolderOpen size={15} className="text-mac-blue shrink-0" />}
+        toolbarActions={
+          <>
+            {onOpenTerminal && (
+              <button
+                type="button"
+                className="mac-glass-pill-btn"
+                onClick={onOpenTerminal}
+              >
+                <Terminal size={13} />
+                <span className="hidden @xl:inline">Terminal</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="mac-glass-pill-btn"
+              onClick={onOpenChat}
+            >
+              <MessageCircle size={13} />
+              <span className="hidden @xl:inline">Ask AI</span>
+            </button>
+          </>
+        }
         onClose={onClose}
         onMinimize={onMinimize}
         onMaximize={onMaximize}
         onFocus={onFocus}
         dragHandleProps={dragHandleProps}
         style={style}
-        className="flex flex-col w-full h-full"
+        className="w-full h-full"
         sidebar={
           <FinderSidebar
             activeSection={activeSection}

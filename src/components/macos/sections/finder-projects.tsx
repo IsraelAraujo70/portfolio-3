@@ -16,14 +16,17 @@ import { additionalProjects, featuredProjects, projects } from "@/lib/resume-dat
 
 const projectIcons = [Layers, HardDrive, Workflow];
 
-/** File selection shows one case study in place, without hiding the other projects. */
+/** File selection shows one case study in place while keeping every project inspectable in Quick Look. */
 export function FinderProjects({ selectedProjectId, onSelectProject }: {
   selectedProjectId?: string;
   onSelectProject?: (id: string) => void;
 }) {
   const [localProjectId, setLocalProjectId] = useState(featuredProjects[0].id);
-  const selected = projects.find((project) => project.id === (selectedProjectId ?? localProjectId)) ?? featuredProjects[0];
+  const selected =
+    projects.find((project) => project.id === (selectedProjectId ?? localProjectId)) ??
+    featuredProjects[0];
   const selectProject = onSelectProject ?? setLocalProjectId;
+  const externalUrl = selected.website ?? selected.github;
 
   return (
     <section
@@ -33,16 +36,16 @@ export function FinderProjects({ selectedProjectId, onSelectProject }: {
       <div className="project-library-heading">
         <div>
           <h2 id="project-library-title">Selected work</h2>
-          <p>A few things I&apos;ve built, from the ground up.</p>
+          <p>Production systems and developer tools built from the ground up.</p>
         </div>
         <span className="project-count">
-          <Folder size={14} /> {featuredProjects.length} projects
+          <Folder size={13} /> {projects.length} projects
         </span>
       </div>
       <div
         className="project-files"
         role="group"
-        aria-label="Choose a project to preview"
+        aria-label="Choose a featured project to preview"
       >
         {featuredProjects.map((project, index) => {
           const Icon = projectIcons[index] ?? Code2;
@@ -72,20 +75,26 @@ export function FinderProjects({ selectedProjectId, onSelectProject }: {
           aria-live="polite"
         >
           <div className="project-preview-bar">
-            <span>
-              <PanelTop size={14} /> Quick Look
+            <span className="min-w-0 truncate">
+              <PanelTop size={14} className="shrink-0" />
+              <span className="truncate">
+                Quick Look
+                <span className="hidden @md:inline"> · {selected.tagline}</span>
+              </span>
             </span>
-            <a
-              className="mac-button"
-              href={selected.website ?? selected.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`View ${selected.name} ${selected.github ? "source on GitHub" : "website"}`}
-            >
-              <Code2 size={13} />{" "}
-              {selected.github ? "View source" : "Open project"}{" "}
-              <ArrowUpRight size={12} />
-            </a>
+            {externalUrl && (
+              <a
+                className="mac-button py-1.5 px-3 text-[11.5px] whitespace-nowrap shrink-0"
+                href={externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View ${selected.name} ${selected.github ? "source on GitHub" : "website"}`}
+              >
+                <Code2 size={13} />{" "}
+                {selected.github ? "View source" : "Open project"}{" "}
+                <ArrowUpRight size={12} />
+              </a>
+            )}
           </div>
           <div className="project-preview-body" id={`project-${selected.id}-overview`}>
             <h3 id="project-preview-title" className="project-preview-title">
@@ -127,21 +136,48 @@ export function FinderProjects({ selectedProjectId, onSelectProject }: {
         </article>
       )}
       <div className="project-more" aria-label="More projects">
-        {additionalProjects.map((project) => (
-          <a
-            key={project.name}
-            href={project.website ?? project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <FileCode2 size={23} strokeWidth={1.3} />
-            <span>
-              <strong>{project.name}</strong>
-              <small>{project.tagline}</small>
-            </span>
-            <ArrowUpRight size={14} />
-          </a>
-        ))}
+        {additionalProjects.map((project) => {
+          const isSelected = project.id === selected.id;
+          const href = project.website ?? project.github;
+          return (
+            <div
+              key={project.name}
+              className="project-more-row"
+              aria-pressed={isSelected}
+              role="button"
+              tabIndex={0}
+              onClick={() => selectProject(project.id)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  selectProject(project.id);
+                }
+              }}
+            >
+              <FileCode2 size={21} strokeWidth={1.4} className="text-mac-blue shrink-0" />
+              <span className="min-w-0 flex-1">
+                <strong>{project.name}</strong>
+                <small>{project.tagline}</small>
+              </span>
+              {href ? (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open ${project.name}`}
+                  onClick={(event) => event.stopPropagation()}
+                  className="inline-flex items-center gap-1 text-[11px] text-mac-blue hover:text-white transition-colors shrink-0 px-2 py-1 rounded-full bg-white/[0.06] border border-white/[0.12]"
+                >
+                  Open <ArrowUpRight size={12} />
+                </a>
+              ) : (
+                <span className="text-[10.5px] text-mac-muted shrink-0">
+                  Preview
+                </span>
+              )}
+            </div>
+          );
+        })}
       </div>
     </section>
   );

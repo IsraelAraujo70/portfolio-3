@@ -33,7 +33,7 @@ export function ChatWindow({
 }: ChatWindowProps) {
   return (
     <WindowChrome
-      title="AI assistant"
+      title="AI Assistant"
       isOpen={isOpen}
       onClose={onClose}
       onMinimize={onMinimize}
