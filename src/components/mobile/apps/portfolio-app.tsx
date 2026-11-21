@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronLeft } from "lucide-react";
 import { MotionConfig } from "framer-motion";
 import { FinderHero } from "@/components/macos/sections/finder-hero";
 import { FinderAbout } from "@/components/macos/sections/finder-about";
@@ -10,20 +11,37 @@ import { FinderContact } from "@/components/macos/sections/finder-contact";
 
 interface PortfolioAppProps {
   onOpenChat: () => void;
+  onClose?: () => void;
 }
 
-/** Mobile portfolio shares the desktop content and dark surface. */
-export function PortfolioApp({ onOpenChat }: PortfolioAppProps) {
+/** Mobile portfolio shares the desktop content inside an iOS 26 Liquid Glass app frame. */
+export function PortfolioApp({ onOpenChat, onClose }: PortfolioAppProps) {
   return (
     <MotionConfig reducedMotion="user">
       <div
         className="portfolio-surface h-full w-full overflow-y-auto"
         style={{
-          paddingTop: "calc(env(safe-area-inset-top) + 44px)",
-          paddingBottom: "calc(env(safe-area-inset-bottom) + 36px)",
+          paddingTop: "calc(env(safe-area-inset-top) + 52px)",
+          paddingBottom: "calc(env(safe-area-inset-bottom) + 34px)",
         }}
       >
-        <div className="mobile-app-title">Portfolio</div>
+        <div className="mobile-app-title">
+          {onClose ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="ios-back-pill"
+              aria-label="Back to Home Screen"
+            >
+              <ChevronLeft size={15} />
+              Home
+            </button>
+          ) : (
+            <span className="w-16" />
+          )}
+          <span>Portfolio</span>
+          <span className="w-16" />
+        </div>
         <div id="finder-hero">
           <FinderHero onOpenChat={onOpenChat} />
         </div>

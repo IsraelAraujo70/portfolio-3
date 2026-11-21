@@ -4,14 +4,19 @@ import { useRef } from "react";
 
 interface HomeIndicatorProps {
   appOpen: boolean;
+  lightSurface?: boolean;
   onClose: () => void;
 }
 
-export function HomeIndicator({ appOpen, onClose }: HomeIndicatorProps) {
+export function HomeIndicator({
+  appOpen,
+  lightSurface = false,
+  onClose,
+}: HomeIndicatorProps) {
   const pointerStartY = useRef<number | null>(null);
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[65] flex justify-center pointer-events-none">
+    <div className="absolute bottom-0 left-0 right-0 z-[65] flex justify-center pointer-events-none pb-safe">
       <button
         type="button"
         aria-label="Return to home screen"
@@ -28,9 +33,13 @@ export function HomeIndicator({ appOpen, onClose }: HomeIndicatorProps) {
           }
         }}
         onClick={() => appOpen && onClose()}
-        className="pointer-events-auto px-12 pt-3 pb-1.5 touch-none cursor-pointer active:-translate-y-1 transition-transform"
+        className="pointer-events-auto px-12 pt-3 pb-2 touch-none cursor-pointer active:-translate-y-1 transition-transform"
       >
-        <div className="w-32 h-[5px] rounded-full bg-white/95" />
+        <div
+          className={`w-32 h-[5px] rounded-full shadow-sm ${
+            lightSurface ? "bg-neutral-900/75" : "bg-white/95"
+          }`}
+        />
       </button>
     </div>
   );

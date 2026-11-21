@@ -8,7 +8,7 @@ interface AppFrameProps {
 export function AppFrame({ gradient, children }: AppFrameProps) {
   return (
     <div
-      className={`fixed inset-0 z-40 overflow-hidden bg-gradient-to-br ${gradient} app-frame-enter`}
+      className={`absolute inset-0 z-40 overflow-hidden bg-gradient-to-br ${gradient} app-frame-enter`}
     >
       {children}
     </div>

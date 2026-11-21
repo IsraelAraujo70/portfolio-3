@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Plus } from "lucide-react";
+import { ChevronLeft, Plus } from "lucide-react";
 import { StickyNoteForm } from "@/components/macos/sticky-notes";
 
 interface Note {
@@ -34,7 +34,7 @@ function timeAgo(dateStr: string): string {
   return `${Math.floor(days / 30)}mo ago`;
 }
 
-export function NotesApp() {
+export function NotesApp({ onClose }: { onClose?: () => void }) {
   const [notes, setNotes] = useState<Note[]>([]);
   const [showForm, setShowForm] = useState(false);
 
@@ -59,10 +59,24 @@ export function NotesApp() {
       style={{ background: "#fef9e7" }}
     >
       <div
-        className="shrink-0 flex items-center justify-center h-12 border-b border-amber-300/30 bg-amber-100/70"
-        style={{ marginTop: "calc(env(safe-area-inset-top) + 44px)" }}
+        className="shrink-0 flex items-center justify-between h-12 px-4 border-b border-amber-300/40 bg-amber-100/75"
+        style={{ marginTop: "calc(env(safe-area-inset-top) + 52px)" }}
       >
+        {onClose ? (
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-amber-950/10 text-amber-950 text-xs font-medium cursor-pointer"
+            aria-label="Back to Home Screen"
+          >
+            <ChevronLeft size={14} />
+            Home
+          </button>
+        ) : (
+          <span className="w-16" />
+        )}
         <span className="text-amber-950 text-sm font-semibold">Notes</span>
+        <span className="w-16" />
       </div>
 
       <div
@@ -115,8 +129,9 @@ export function NotesApp() {
         type="button"
         whileTap={{ scale: 0.9 }}
         onClick={() => setShowForm(true)}
-        className="absolute right-5 z-50 w-14 h-14 rounded-full bg-amber-500 flex items-center justify-center shadow-lg touch-manipulation"
-        style={{ bottom: "calc(env(safe-area-inset-bottom) + 70px)" }}
+        aria-label="Leave a sticky note"
+        className="absolute right-5 z-50 w-14 h-14 rounded-full bg-amber-500 flex items-center justify-center shadow-lg touch-manipulation cursor-pointer"
+        style={{ bottom: "calc(env(safe-area-inset-bottom) + 52px)" }}
       >
         <Plus size={28} className="text-white" />
       </motion.button>

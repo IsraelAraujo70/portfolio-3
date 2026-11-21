@@ -8,10 +8,10 @@ import { HomeIndicator } from "./home-indicator";
 import { AppFrame } from "./app-frame";
 
 const GRADIENTS: Record<AppId, string> = {
-  portfolio: "from-blue-400 to-blue-600",
-  terminal: "from-zinc-700 to-zinc-900",
-  chat: "from-green-400 to-emerald-600",
-  notes: "from-amber-400 to-yellow-500",
+  portfolio: "from-[#0c1626] to-[#08101c]",
+  terminal: "from-[#0a101b] to-[#050810]",
+  chat: "from-[#0c1626] to-[#08101c]",
+  notes: "from-[#fdf8e6] to-[#f8efc8]",
 };
 
 interface LoadedApp {
@@ -35,6 +35,7 @@ export function IOS() {
         id: target.id,
         render: () => (
           <PortfolioApp
+            onClose={close}
             onOpenChat={() => void launch({ id: "chat", source: "grid" })}
           />
         ),
@@ -53,33 +54,48 @@ export function IOS() {
 
     if (target.id === "chat") {
       const { ChatApp } = await import("./apps/chat-app");
-      setLoadedApp({ id: target.id, render: () => <ChatApp /> });
+      setLoadedApp({ id: target.id, render: () => <ChatApp onClose={close} /> });
       return;
     }
 
     const { NotesApp } = await import("./apps/notes-app");
-    setLoadedApp({ id: target.id, render: () => <NotesApp /> });
+    setLoadedApp({ id: target.id, render: () => <NotesApp onClose={close} /> });
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden relative">
-      <DesktopWallpaper />
-      <HomeScreen onLaunch={(target) => void launch(target)} />
+    <div className="ios-viewport-stage ios-shell">
+      <div className="ios-device-frame">
+        <div className="ios-hardware-buttons" aria-hidden="true">
+          <span className="ios-btn-action" />
+          <span className="ios-btn-vol-up" />
+          <span className="ios-btn-vol-down" />
+          <span className="ios-btn-power" />
+        </div>
 
-      {open && (
-        <AppFrame gradient={GRADIENTS[open.id]}>
-          {loadedApp?.id === open.id ? (
-            loadedApp.render()
-          ) : (
-              <div className="h-full w-full flex items-center justify-center text-white/70 text-sm">
-                Opening…
-              </div>
+        <div className="ios-device-shell">
+          <DesktopWallpaper contained />
+          <HomeScreen onLaunch={(target) => void launch(target)} />
+
+          {open && (
+            <AppFrame gradient={GRADIENTS[open.id]}>
+              {loadedApp?.id === open.id ? (
+                loadedApp.render()
+              ) : (
+                <div className="h-full w-full flex items-center justify-center text-white/75 text-sm">
+                  Opening…
+                </div>
+              )}
+            </AppFrame>
           )}
-        </AppFrame>
-      )}
 
-      <StatusBar />
-      <HomeIndicator appOpen={!!open} onClose={close} />
+          <StatusBar appOpen={!!open} lightSurface={open?.id === "notes"} />
+          <HomeIndicator
+            appOpen={!!open}
+            lightSurface={open?.id === "notes"}
+            onClose={close}
+          />
+        </div>
+      </div>
     </div>
   );
 }

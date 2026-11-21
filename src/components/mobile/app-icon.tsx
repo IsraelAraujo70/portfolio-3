@@ -14,7 +14,7 @@ interface AppIconProps extends AppIconConfig {
   accessibleLabel?: string;
 }
 
-/** Renders a launch target with an accessible name even when its caption is hidden. */
+/** Renders an iOS 26 Liquid Glass launch tile with an accessible name even when its caption is hidden. */
 export function AppIcon({
   label,
   accessibleLabel,
@@ -25,12 +25,7 @@ export function AppIcon({
 }: AppIconProps) {
   const tile = (
     <div
-      className={`w-full aspect-square bg-gradient-to-br ${gradient} flex items-center justify-center`}
-      style={{
-        borderRadius: "22%",
-        boxShadow:
-          "0 4px 12px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.15)",
-      }}
+      className={`ios-app-tile w-full aspect-square bg-gradient-to-br ${gradient} flex items-center justify-center`}
     >
       {icon}
     </div>
@@ -38,8 +33,8 @@ export function AppIcon({
 
   const labelEl = label ? (
     <span
-      className="text-[11px] text-white mt-1.5 text-center select-none"
-      style={{ textShadow: "0 1px 2px rgba(0,0,0,0.5)" }}
+      className="text-[11px] font-medium text-white/95 mt-1.5 text-center select-none leading-tight tracking-[-0.01em]"
+      style={{ textShadow: "0 1px 3px rgba(0, 0, 0, 0.65)" }}
     >
       {label}
     </span>
@@ -65,7 +60,7 @@ export function AppIcon({
       type="button"
       aria-label={accessibleLabel ?? label}
       onClick={onTap}
-      className="flex flex-col items-center touch-manipulation w-full active:scale-[0.92] transition-transform"
+      className="flex flex-col items-center touch-manipulation w-full active:scale-[0.92] transition-transform cursor-pointer"
     >
       {tile}
       {labelEl}
