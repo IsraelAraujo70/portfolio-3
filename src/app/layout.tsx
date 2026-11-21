@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import { personalInfo, projects, skillCategories } from "@/lib/resume-data";
 import "@xterm/xterm/css/xterm.css";
 import "./globals.css";
@@ -136,7 +138,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="antialiased">
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}>
       <body>
         <script
           type="application/ld+json"
