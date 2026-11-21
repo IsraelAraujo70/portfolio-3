@@ -14,7 +14,7 @@ export function FinderExperience() {
       </div>
 
       <ol className="space-y-4">
-        {experience.map((job, i) => (
+        {experience.map((job) => (
           <li
             key={job.company}
             className="portfolio-card rounded-2xl p-5 transition-colors hover:border-white/25"
@@ -25,7 +25,7 @@ export function FinderExperience() {
                   <h3 className="text-[16px] font-semibold text-mac-ink">
                     {job.company}
                   </h3>
-                  {i === 0 ? (
+                  {job.period.includes("Present") ? (
                     <span className="rounded-full border border-emerald-400/30 bg-emerald-400/15 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300">
                       Current
                     </span>

@@ -7,14 +7,15 @@ import {
   Code2,
   FileCode2,
   Folder,
+  Globe,
   Layers,
   HardDrive,
-  Workflow,
+  Search,
   PanelTop,
 } from "lucide-react";
 import { additionalProjects, featuredProjects, projects } from "@/lib/resume-data";
 
-const projectIcons = [Layers, HardDrive, Workflow];
+const projectIcons = [Search, Layers, HardDrive];
 
 /** File selection shows one case study in place while keeping every project inspectable in Quick Look. */
 export function FinderProjects({ selectedProjectId, onSelectProject }: {
@@ -26,7 +27,6 @@ export function FinderProjects({ selectedProjectId, onSelectProject }: {
     projects.find((project) => project.id === (selectedProjectId ?? localProjectId)) ??
     featuredProjects[0];
   const selectProject = onSelectProject ?? setLocalProjectId;
-  const externalUrl = selected.website ?? selected.github;
 
   return (
     <section
@@ -82,19 +82,34 @@ export function FinderProjects({ selectedProjectId, onSelectProject }: {
                 <span className="hidden @md:inline"> · {selected.tagline}</span>
               </span>
             </span>
-            {externalUrl && (
-              <a
-                className="mac-button py-1.5 px-3 text-[11.5px] whitespace-nowrap shrink-0"
-                href={externalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`View ${selected.name} ${selected.github ? "source on GitHub" : "website"}`}
-              >
-                <Code2 size={13} />{" "}
-                {selected.github ? "View source" : "Open project"}{" "}
-                <ArrowUpRight size={12} />
-              </a>
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+              {selected.website && (
+                <a
+                  className="mac-button py-1.5 px-3 text-[11.5px] whitespace-nowrap shrink-0"
+                  href={selected.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open ${selected.name} website`}
+                >
+                  <Globe size={13} />
+                  Live site
+                  <ArrowUpRight size={12} />
+                </a>
+              )}
+              {selected.github && (
+                <a
+                  className="mac-button py-1.5 px-3 text-[11.5px] whitespace-nowrap shrink-0"
+                  href={selected.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`View ${selected.name} source on GitHub`}
+                >
+                  <Code2 size={13} />
+                  View source
+                  <ArrowUpRight size={12} />
+                </a>
+              )}
+            </div>
           </div>
           <div className="project-preview-body" id={`project-${selected.id}-overview`}>
             <h3 id="project-preview-title" className="project-preview-title">
