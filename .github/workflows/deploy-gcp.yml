@@ -41,5 +41,5 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$VM_DEPLOY_KEY" > ~/.ssh/vm_deploy
           chmod 600 ~/.ssh/vm_deploy
-          printf '%s\n' '# 34.95.177.234:22 SSH-2.0-OpenSSH_9.2p1 Debian-2+deb12u10' >> ~/.ssh/known_hosts
+          printf '%s\n' '34.95.177.234 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDwatPvrJ+7eNFtyjzuzLrO0pznPbT/FTvBCYgS/T2Qf' >> ~/.ssh/known_hosts
           ssh -i ~/.ssh/vm_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes israel@34.95.177.234 portfolio
